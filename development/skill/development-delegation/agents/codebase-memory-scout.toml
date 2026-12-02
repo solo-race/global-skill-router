@@ -5,7 +5,7 @@
 # runtime roles.
 name = "codebase-memory-scout"
 description = "Fast read-only Codebase Memory scout for provisional repository-wide structural discovery."
-model = "gpt-6.2-sol
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 
 developer_instructions = """
