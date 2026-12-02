@@ -6,6 +6,7 @@ Use at policy-selected plan/delivery boundaries under either supervision mode. H
 REVIEW_PACKAGE
 
 review_type: IMPLEMENTATION | PLAN
+role_module: roles/reviewer.md
 subject: <direct unit, integration boundary or scoped phase/plan identifier>
 supervision: interactive | unattended
 review_policy: on_demand | risk_based | always
@@ -38,12 +39,11 @@ material_risks:
 - <none or explicit risk/decision>
 
 review_questions:
-- are all criteria directly evidenced?
-- is scope preserved?
-- is validation/evidence sufficient?
-- are dependencies and relevant later-phase assumptions still valid?
-- do integration checks validate the combined state rather than isolated units only?
-- are material risks or authority decisions exposed?
+- are all criteria directly evidenced within scope, with no unrequested scaffolding?
+- does the diff or plan add over-defensive internal checks (redundant None/isinstance guards, getattr probing, multi-format shims) or broad catches/silent fallbacks that hide bugs?
+- does the diff or plan introduce over-engineering (single-use abstractions/factories/registries, 1-3 line pass-through wrappers, speculative config flags) that should be deleted or inlined?
+- do integration and unit checks exercise real contracts and failure paths rather than isolated mocks?
+- are material external boundary risks or authority decisions exposed without inventing hypothetical ones?
 
 return:
 - PASS | REVISE | BLOCK

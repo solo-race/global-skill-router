@@ -48,10 +48,12 @@ return:
 ```
 
 This is a field guide, not a mandatory full-length form: reference existing contract
-values, omit irrelevant fields and avoid duplicating stable policy. Do not append a
-rationale chart or dispatch scorecard. Omitted role_mode defaults to test_executor.
-An explicit test_author assignment without owned test paths or write authority is
-BLOCKED pending clarification, never silently downgraded to test_executor.
+values, omit irrelevant fields and avoid duplicating stable policy. Strip speculative
+compatibility, fallback branches and wrapper abstractions from the brief so the
+implementer executes a lean, fail-fast change. Do not append a rationale chart or
+dispatch scorecard. Omitted role_mode defaults to test_executor. An explicit
+test_author assignment without owned test paths or write authority is BLOCKED pending
+clarification, never silently downgraded to test_executor.
 
 Same-context Direct work follows loops/direct.md without this form. Local diagnostic
 experiments follow loops/exploratory.md within existing authority; this brief grants

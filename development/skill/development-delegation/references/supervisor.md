@@ -56,10 +56,12 @@ registered; a missing identity or tool is `BLOCKED`. Identities filtered by
 `references/pi-package-filter.json` are unavailable; do not re-enable one to fill a
 gap, and report an ineffective filter before delegating.
 
-Supervisor owns classification, assignment, acceptance and escalation. Assign only
-needed roles; it may perform a small role inline only when authorized, with explicit
-role boundaries and actual evidence. Independent review must use a separate reviewer
-context. Load role instructions on assignment, not all role files on activation.
+Supervisor owns classification, assignment, anti-bloat gating, acceptance and escalation.
+Assign only needed roles; perform narrow work inline when authorized. Independent review
+always uses a separate reviewer context. Load role instructions on assignment, not all
+role files on activation, and always pass `role_module` in every delegated brief,
+planning packet or review package so fresh/builtin child contexts load their canonical
+role contract.
 
 ## Lightweight dispatch decision
 
@@ -75,12 +77,29 @@ when useful. Reuse contract references; reassess only when new evidence changes 
   independent execution, special environments or long noisy checks. Authoring needs
   explicit owned test paths; it is not the default.
 - Delegate when checkable output or context isolation outweighs startup, repeated
-  reading, handoff and integration costs. Keep tightly coupled work together or narrow
-  it first. Complexity, reading volume and risk differ: even a small permission change
-  can require independent review.
+  reading, handoff and integration costs. Keep tightly coupled work together in one
+  direct assignment rather than splitting it into multi-unit ceremony.
 
-This selects work, not authority. Preserve user constraints, counterevidence, mandatory
-independent review, identities, quota, budgets and isolation.
+## Anti-overdefense and anti-overengineering gate
+
+Because `risk_based` review does not dispatch a separate `reviewer` for ordinary
+low-risk units, the supervisor must enforce lean design and implementation at every loop
+boundary:
+
+- **Briefing & plan sealing**: Strip speculative compatibility shims, fallback branches,
+  single-use abstractions, wrapper helpers and "optional" nice-to-haves before sealing
+  a `PLAN_DRAFT` or dispatching an `IMPLEMENTATION_BRIEF`. Never ask workers to guard
+  internal invariants already guaranteed by callers, types or schemas.
+- **Diff & unit acceptance**: Before marking inline Direct work or a delegated unit
+  `ACCEPTED`, inspect the diff for over-defensiveness (redundant internal `None`/`isinstance`
+  checks, `getattr` probing, multi-format input shims, broad `try/except` blocks
+  returning fabricated defaults) and over-engineering (single-implementation base
+  classes/factories/registries, 1–3 line pass-through wrappers, unused config flags).
+  Reject bloat via `RETRY_IMPLEMENTATION` (or delete/inline directly in same-context
+  Direct mode) even when functional tests pass.
+- **Review escalation**: Under `risk_based` policy, treat structural bloat or
+  silent-fallback error handling in a plan or diff as material risk triggering
+  independent `reviewer` dispatch.
 
 ## Finite budgets
 

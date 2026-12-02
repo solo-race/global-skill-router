@@ -5,6 +5,7 @@ Use this packet to keep repository discovery outside the high-reasoning planner.
 ```text
 PLANNING_PACKET
 
+role_module: roles/planner.md
 request:
 - objective: <what must be planned>
 - scope: project | current phase | requested subset
@@ -48,4 +49,5 @@ return:
 Keep observation separate from inference. Prefer exact paths, symbols, document sections, commands, and plan references. Do not collapse contradictory evidence into a single unsupported summary.
 
 A dynamic scoped plan may have no master plan or phase. Preserve existing project
-conventions without inventing broader scope.
+conventions without inventing broader scope, compatibility shims, fallback branches or
+single-use abstractions.

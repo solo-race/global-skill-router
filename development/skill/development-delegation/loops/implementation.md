@@ -30,10 +30,11 @@ resources are ordered through dependencies or an explicitly owned integration un
 Load `modules/integration.md` for the combined-tree acceptance procedure. The
 supervisor records each output's base and changed paths; authorized integration uses
 stable dependency order and preserves unrelated dirty work. Only current integrated
-unit criteria plus any required unit review permit unit ACCEPTED. Dependants may then
-run. Phase-wide exit criteria and required boundary review are checked only at phase
-close before PHASE_ACCEPTED; they do not block acceptance of prerequisite units.
-Isolated unit test passes never prove combined correctness.
+unit criteria, a diff free of over-defensive/over-engineered bloat, and any required
+unit review permit unit ACCEPTED. Dependants may then run. Phase-wide exit criteria and
+required boundary review are checked only at phase close before PHASE_ACCEPTED; they do
+not block acceptance of prerequisite units. Isolated unit test passes never prove
+combined correctness.
 
 ## Failure and recovery
 

@@ -50,4 +50,4 @@ authority_decisions:
 - <none or decision that must be resolved outside mechanical execution>
 ```
 
-Every implementation unit must be independently understandable and externally verifiable. Put architecture decisions into the plan before implementation rather than allowing workers to improvise them.
+Every implementation unit must be independently understandable and externally verifiable. Prefer in-place edits and deletions over new layers or wrapper modules; record `none` for inapplicable risk/compatibility fields rather than inventing defensive safeguards or shims.

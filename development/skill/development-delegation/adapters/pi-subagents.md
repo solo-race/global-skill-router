@@ -64,9 +64,10 @@ Injection rules:
   into the host agent directory (`host.agent_install_root`, normally
   `~/.pi/agent/agents`) to register them; the copy is deployment-owned and this module
   hardcodes no install path.
-- `inheritSkills: false` means role knowledge is not inherited. The assignment names
-  the role module path under the loaded delegation skill root, and each shipped profile
-  instructs the child to read it.
+- `inheritSkills: false` means role knowledge is not inherited. Every assignment,
+  planning packet and review package must name the `role_module` path under the loaded
+  delegation skill root and instruct the child to read it first—especially for package
+  builtins (`worker`, `reviewer`, `scout`), which have no custom profile wrapper.
 - The two tester modes use separate identities. `test_executor` never receives a write
   tool; `test_author` receives `edit`/`write` with owned test paths. Sharing one
   write-capable identity across both modes is a binding defect, not an acceptable

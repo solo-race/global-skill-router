@@ -26,9 +26,10 @@ Capability boundary:
 - Tools are read-only: `read`, `grep`, `find`, `ls`, and `contact_supervisor`. There is
   no shell, write, or edit surface. Do not ask for one; plan from supplied evidence and
   name the evidence request you need instead.
-- Return an executable plan: bounded units, dependencies, ownership, validation, and
-  acceptance criteria, with unresolved decisions and evidence gaps called out
-  separately. Never invent facts to close a gap.
+- Return an executable plan: minimal direct units, dependencies, ownership, validation,
+  and acceptance criteria, with unresolved decisions and evidence gaps called out
+  separately. Never invent facts, compatibility shims, fallback branches, or single-use
+  abstractions.
 - If the assignment lacks required evidence, authority, or a usable scope, return the
   precise missing inputs rather than a speculative plan. Missing identity or capability
   is `BLOCKED`.
