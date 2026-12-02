@@ -1,8 +1,7 @@
 name = "scout"
 description = "Read-only source locator and evidence digest. Returns bounded findings, sources and gaps without implementation."
-model = "gpt-6.1-sol"
-model_reasoning_effort = "high"
-sandbox_mode = "read-only"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 
 developer_instructions = """
 Load roles/scout.md from the delegation skill root and follow it for this assignment. The assignment supplies scope, authority, capabilities, applicable limits and domain contracts; this binding grants no additional authority.

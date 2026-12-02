@@ -1,6 +1,6 @@
 name = "reviewer"
 description = "Independent read-only reviewer for policy-selected plan and delivery boundaries, including mandatory high-risk review."
-model = "gpt-6-astra"
+model = "gpt-6.2-astra"
 model_reasoning_effort = "high"
 
 developer_instructions = """

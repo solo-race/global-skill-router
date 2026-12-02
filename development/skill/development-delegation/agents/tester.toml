@@ -1,6 +1,6 @@
 name = "tester"
 description = "Bounded test author or validation executor. Defaults to execution; never repairs production code."
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 
 

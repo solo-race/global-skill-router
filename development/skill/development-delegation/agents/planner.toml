@@ -1,7 +1,7 @@
 name = "planner"
 description = "High-reasoning planner. Converts a prepared evidence packet into a bounded executable plan or precise evidence requests."
-model = "gpt-6-astra"
-model_reasoning_effort = "high"
+model = "gpt-6.2-astra"
+model_reasoning_effort = "xhigh"
 
 developer_instructions = """
 Load roles/planner.md from the delegation skill root and follow it for this assignment. The assignment supplies scope, authority, capabilities, applicable limits and domain contracts; this binding grants no additional authority.
