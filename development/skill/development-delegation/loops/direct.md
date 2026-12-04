@@ -7,10 +7,10 @@ rules), and report the checks actually run. No formal brief, persistent task rec
 baseline fingerprint, budget ledger, master plan or extra role is required.
 
 Inspect only missing relevant evidence. Quick implementer self-checks need no second
-executor and are not independent review. Apply modules/review.md when required, and
-strip any redundant internal guards, silent fallback catches, compatibility shims or
-pass-through wrappers before accepting the change. Accept only evidence for the current
-changed state; report unavailable checks rather than claiming success.
+executor and are not independent review. Apply the supervisor lean-design gate against
+the canonical `roles/implementer.md` rules, and apply modules/review.md only when its
+policy requires independent review. Accept only evidence for the current changed state;
+report unavailable checks rather than claiming success.
 
 For a handoff, provide a concise bounded assignment using
 references/implementation-brief.md as an optional field guide. Load

@@ -16,7 +16,7 @@ Applies wherever an external tool or host exposes an explicit contract and a tas
 1. Establish a valid selected adapter contract under Adapter routing before using its capabilities. With no valid contract, or when the needed capability is not declared, stop the affected operation or degrade to analysis that does not depend on it. Never assume a capability exists merely because a workflow describes it; follow the exact contract and preserve actual errors.
 2. Preserve exact operation identity, relevant inputs, returned status, and failure message. Never rewrite an actual failure into a qualified success.
 3. Distinguish observation, mutation, and verification. A completed write is not behavioral correctness.
-4. A mutation executes only when it satisfies the adapter's recovery contract; without one, high-impact writes are prohibited.
+4. Every mutation follows the selected adapter's recovery requirements. High-impact or destructive writes require a prepared, verified recovery path before execution and are prohibited without one.
 5. A verification claim may rest only on evidence the adapter explicitly requires for that state.
 6. Pass environment and profile values explicitly on every tool call; tools do not read skill or profile files automatically.
 7. Project conventions never override adapter-declared host or tool facts; report conflicts instead of resolving them silently.
@@ -27,7 +27,7 @@ Applies wherever an external tool or host exposes an explicit contract and a tas
 2. Select the adapter and target environment.
 3. Establish declared capabilities and preconditions using the load/reuse rules below.
 4. Inspect or read the current state the operation depends on.
-5. When mutating, prepare and verify the recovery path first.
+5. Before a high-impact or destructive mutation, prepare and verify the recovery path. For any mutation, also follow stricter or additional adapter-specific recovery requirements.
 6. Execute the smallest scoped operation.
 7. Reread or reobserve the changed state where applicable.
 8. Run the adapter-declared targeted verification.
@@ -38,8 +38,8 @@ Adapters may layer mode-specific workflows onto this sequence, but they may not 
 
 ## Adapter routing
 
-Load only the adapter selected by the current v4 route's nested `adapters`
-mapping before using its capabilities. Match task and host/toolchain evidence
+The router passes the selected v4 route's nested `adapters` mapping and
+`router_root` unchanged. This module alone matches task and host/toolchain evidence
 against active descriptions: zero matches means unavailable, multiple matches
 mean ambiguous. Stop only the adapter-dependent work in either case. Resolve
 the unique `adapter_path` against `router_root`; do not scan for alternatives.
@@ -56,7 +56,7 @@ Follow the selected adapter’s verification model: states with required evidenc
 
 ## Mutation and recovery
 
-Before a high-impact mutation, the adapter's recovery contract must name the mechanism (for example file snapshots, transaction rollback, restore points, or rebuild-from-source), its preparation and rollback steps, rollback verification, and stop conditions for irreversible or partially reversible operations. Prepare and verify the recovery path before writing. The framework fixes no directory layout or naming scheme; those belong to the adapter.
+Before a high-impact or destructive mutation, the adapter's recovery contract must name the mechanism (for example file snapshots, transaction rollback, restore points, or rebuild-from-source), its preparation and rollback steps, rollback verification, and stop conditions for irreversible or partially reversible operations. Prepare and verify the recovery path before writing. Other mutations follow any recovery requirements declared by their adapter without a universal pre-write recovery ceremony. The framework fixes no directory layout or naming scheme; those belong to the adapter.
 
 ## Evidence discipline
 

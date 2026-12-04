@@ -58,12 +58,12 @@ error; stop and report it rather than silently treating a match as completion.
    initialization and outcome rules to applicable unvisited modules. Continue
    within that shard only; exhaustion ends discovery. If no scenario applies,
    finish discovery with already initialized orchestrators still active.
-3. When a selected module needs external host/tool capabilities, require one
-   matching active entry from its nested `adapters` mapping, using task and
-   host/toolchain evidence. Zero matches means unavailable; multiple matches
-   mean ambiguous. Stop adapter-dependent work before reading either. Resolve
-   the unique `adapter_path` against `router_root`. Adapter-free work may use
-   an empty mapping. Do not enumerate `library/` or `adapters/` for alternatives.
+3. Pass the selected route's nested `adapters` mapping and `router_root` unchanged
+   to its module. The router selects modules only: it does not match adapters or
+   resolve their paths. The selected module owns adapter availability, ambiguity,
+   path validation and any resulting stop for adapter-dependent work. Adapter-free
+   work may receive an empty mapping. Do not enumerate `library/` or `adapters/`
+   for alternatives.
 4. Reuse selected contracts while loaded and current in this task; follow each
    module's reference/adapter load rules. Pass specialized contracts to workers
    within their bounded assignments; an orchestrator does not replace them.

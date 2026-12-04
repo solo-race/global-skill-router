@@ -39,6 +39,15 @@ BUNDLE_FILES = (
 )
 
 
+def test_core_requires_preverified_recovery_only_for_high_impact_or_destructive_writes():
+    core = (RUNTIME_ROOT / "SKILL.md").read_text(encoding="utf-8")
+
+    assert "Every mutation follows the selected adapter's recovery requirements" in core
+    assert "Before a high-impact or destructive mutation, prepare and verify the recovery path" in core
+    assert "Other mutations follow any recovery requirements declared by their adapter" in core
+    assert "When mutating, prepare and verify the recovery path first" not in core
+
+
 @pytest.fixture(scope="module")
 def payload_root(tmp_path_factory):
     staging = tmp_path_factory.mktemp("vba-m4-payload")

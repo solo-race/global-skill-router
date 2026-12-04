@@ -197,6 +197,20 @@ def test_mandatory_high_risk_categories_cannot_disappear(policy):
     assert policy["review"]["mandatory_high_risk"] is True
 
 
+def test_obvious_bloat_is_returned_directly_without_reviewer_dispatch():
+    supervisor = (ROOT / "references" / "supervisor.md").read_text(encoding="utf-8")
+    review = (ROOT / "modules" / "review.md").read_text(encoding="utf-8")
+    supervisor_contract = " ".join(supervisor.split())
+    review_contract = " ".join(review.split())
+
+    assert "directly reject an obvious violation" in supervisor_contract
+    assert "does not dispatch a reviewer" in supervisor_contract
+    assert "high-risk triggers, material risk, uncertain evidence" in supervisor_contract
+    assert "is not, by itself, a review trigger" in review_contract
+    assert "security/permissions, destructive/irreversible changes" in review_contract
+    assert "material risk, uncertain evidence or mandatory triggers" in review_contract
+
+
 def _local_experiment(policy, *, authorized=True, isolated=True, external=False,
                       production=False, permission_expansion=False, used=0):
     """Interpret only the local allowance; rejection does not grant wider authority."""

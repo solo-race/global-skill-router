@@ -40,8 +40,7 @@ material_risks:
 
 review_questions:
 - are all criteria directly evidenced within scope, with no unrequested scaffolding?
-- does the diff or plan add over-defensive internal checks (redundant None/isinstance guards, getattr probing, multi-format shims) or broad catches/silent fallbacks that hide bugs?
-- does the diff or plan introduce over-engineering (single-use abstractions/factories/registries, 1-3 line pass-through wrappers, speculative config flags) that should be deleted or inlined?
+- does the diff or plan meet the canonical lean-design rules in `roles/reviewer.md`?
 - do integration and unit checks exercise real contracts and failure paths rather than isolated mocks?
 - are material external boundary risks or authority decisions exposed without inventing hypothetical ones?
 

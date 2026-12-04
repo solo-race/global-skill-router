@@ -15,11 +15,10 @@ a read-only planner must not gain write permission from this workflow.
 An executable plan names objective, scope/exclusions, stable unit IDs and dependency
 DAG, ownership/isolation, acceptance and validation per unit, integration checks,
 exit criteria, risks/rollback, assumptions and unresolved authority decisions. Use
-references/phase-plan.md if the repository has no format. Reject cycles, unknown
-dependencies, artificial unit splitting, speculative abstractions, compatibility shims
-and redundant internal safeguards before sealing. Apply modules/review.md at the plan
-boundary; required review must PASS before PLAN_SEALED. Sealing a plan does not
-authorize implementation.
+references/phase-plan.md if the repository has no format. Enforce the canonical
+`roles/planner.md` lean-design rules through the supervisor gate before sealing. Apply
+modules/review.md at the plan boundary; required review must PASS before PLAN_SEALED.
+Sealing a plan does not authorize implementation.
 
 When execution is authorized, use loops/implementation.md. A plan-only request ends
 with the sealed plan; do not automatically implement it.

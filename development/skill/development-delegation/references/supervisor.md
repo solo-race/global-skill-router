@@ -82,24 +82,12 @@ when useful. Reuse contract references; reassess only when new evidence changes 
 
 ## Anti-overdefense and anti-overengineering gate
 
-Because `risk_based` review does not dispatch a separate `reviewer` for ordinary
-low-risk units, the supervisor must enforce lean design and implementation at every loop
-boundary:
-
-- **Briefing & plan sealing**: Strip speculative compatibility shims, fallback branches,
-  single-use abstractions, wrapper helpers and "optional" nice-to-haves before sealing
-  a `PLAN_DRAFT` or dispatching an `IMPLEMENTATION_BRIEF`. Never ask workers to guard
-  internal invariants already guaranteed by callers, types or schemas.
-- **Diff & unit acceptance**: Before marking inline Direct work or a delegated unit
-  `ACCEPTED`, inspect the diff for over-defensiveness (redundant internal `None`/`isinstance`
-  checks, `getattr` probing, multi-format input shims, broad `try/except` blocks
-  returning fabricated defaults) and over-engineering (single-implementation base
-  classes/factories/registries, 1–3 line pass-through wrappers, unused config flags).
-  Reject bloat via `RETRY_IMPLEMENTATION` (or delete/inline directly in same-context
-  Direct mode) even when functional tests pass.
-- **Review escalation**: Under `risk_based` policy, treat structural bloat or
-  silent-fallback error handling in a plan or diff as material risk triggering
-  independent `reviewer` dispatch.
+Use the canonical lean-design rules in `roles/planner.md` for plans and
+`roles/implementer.md` for implementation. At sealing or acceptance, directly reject an
+obvious violation via `RETRY_IMPLEMENTATION`, or delete/inline it in authorized
+same-context Direct work. A clear lean-design violation alone does not dispatch a
+reviewer. Apply `modules/review.md` independently when high-risk triggers, material risk,
+uncertain evidence or another selected review policy requires it.
 
 ## Finite budgets
 

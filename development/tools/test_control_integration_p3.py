@@ -20,6 +20,7 @@ validate_skills = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(validate_skills)
 
 SCENARIOS = ["win-access-vba", "win-android", "wsl-python"]
+SKILL_ROOT = Path(__file__).resolve().parents[1] / "skill"
 
 
 def _skill(name, status="active", scenarios=None, entrypoint=False, **overrides):
@@ -173,6 +174,20 @@ def test_runtime_authoring_material_is_not_part_of_deployed_skill():
         assert metadata["adapter"] == name
         assert metadata["verification_model_kind"] == "independent_checks"
         assert metadata["capabilities"]
+
+
+def test_router_delegates_adapter_matching_and_path_validation_to_runtime_ops():
+    router = (SKILL_ROOT / "global-skill-router" / "SKILL.md").read_text(encoding="utf-8")
+    runtime = (SKILL_ROOT / "runtime-ops" / "SKILL.md").read_text(encoding="utf-8")
+    router_contract = " ".join(router.split())
+    runtime_contract = " ".join(runtime.split())
+
+    assert "Pass the selected route's nested `adapters` mapping and `router_root` unchanged" in router_contract
+    assert "it does not match adapters or resolve their paths" in router_contract
+    assert "module alone matches task and host/toolchain evidence" in runtime_contract
+    assert "zero matches means unavailable, multiple matches mean ambiguous" in runtime_contract
+    assert "Resolve the unique `adapter_path` against `router_root`; do not scan for alternatives" in runtime_contract
+    assert "require one matching active entry" not in router_contract
 
 
 def test_real_manifest_v4_is_green_and_routes_are_explicit():
