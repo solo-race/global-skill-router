@@ -25,7 +25,7 @@ Loop acceptance never changes the routing outcome.
 Supervision (`interactive` / `unattended`) and review policy (`on_demand` /
 `risk_based` / `always`) are independent. High-risk work always requires independent
 review and its applicable human approval. Interactive does not waive review;
-unattended does not grant authority.
+unattended does not grant authority. When spawning a reviewer subagent in codex envrionment, always enter the parameter `fork_turns: "none"`.
 
 Use the supervisor's lightweight dispatch rules, not a rationale chart or fixed team.
 Load a role module from policy only when assigning that role. A role is behavior,
