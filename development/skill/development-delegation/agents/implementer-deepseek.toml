@@ -1,8 +1,0 @@
-name = "implementer-deepseek"
-description = "Bounded code implementer using the configured DeepSeek runtime route. Changes only the brief scope; performs explicitly assigned checks or hands off validation."
-model = "deepseek-flash"
-model_reasoning_effort = "high"
-
-developer_instructions = """
-Load roles/implementer.md from the delegation skill root and follow it for this assignment. The assignment supplies scope, authority, capabilities, applicable limits and domain contracts; this binding grants no additional authority.
-"""

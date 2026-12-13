@@ -5,8 +5,8 @@
 # runtime roles.
 name = "codebase-memory-scout"
 description = "Fast read-only Codebase Memory scout for provisional repository-wide structural discovery."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "low"
 
 developer_instructions = """
 Load roles/graph-scout.md from the delegation skill root and follow it for this assignment. The assignment supplies scope, authority, capabilities, applicable limits and domain contracts; this binding grants no additional authority.

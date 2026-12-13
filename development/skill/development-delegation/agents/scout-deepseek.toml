@@ -1,8 +1,0 @@
-name = "scout-deepseek"
-description = "Read-only source locator and evidence digest using the configured DeepSeek route. Returns bounded findings, sources and gaps."
-model = "deepseek-flash"
-model_reasoning_effort = "high"
-
-developer_instructions = """
-Load roles/scout.md from the delegation skill root and follow it for this assignment. The assignment supplies scope, authority, capabilities, applicable limits and domain contracts; this binding grants no additional authority.
-"""

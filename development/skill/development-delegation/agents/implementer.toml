@@ -1,7 +1,7 @@
 name = "implementer"
 description = "Bounded code implementer. Changes only the brief scope; performs explicitly assigned checks or hands off validation."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 
 developer_instructions = """
 Load roles/implementer.md from the delegation skill root and follow it for this assignment. The assignment supplies scope, authority, capabilities, applicable limits and domain contracts; this binding grants no additional authority.

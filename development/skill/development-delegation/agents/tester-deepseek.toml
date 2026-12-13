@@ -1,9 +1,0 @@
-name = "tester-deepseek"
-description = "Bounded test author or validation executor using the configured DeepSeek route. Defaults to execution; never repairs production code."
-model = "deepseek-flash"
-model_reasoning_effort = "high"
-sandbox_mode = "workspace-write"
-
-developer_instructions = """
-Load roles/tester.md from the delegation skill root and follow it for this assignment. The assignment supplies scope, authority, capabilities, applicable limits and domain contracts; this binding grants no additional authority.
-"""
