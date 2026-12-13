@@ -18,17 +18,10 @@ the actual integrated state before acceptance. Review is additional to required 
 approval and cannot grant permission. Interactive cannot waive a mandatory review;
 unattended cannot waive an approval.
 
-Use a separate read-only reviewer context with references/review-package.md (including
-`role_module: roles/reviewer.md`), contract, diff/plan, source-backed validation,
-repository fingerprint, prior findings and risks. Do not pass implementer private
-reasoning or ask the reviewer to repair. Review checks scope, criteria, reproducibility,
-skipped checks, dirty/generated state, dependencies, rollback and consequential risks,
-and applies the canonical lean-design audit in `roles/reviewer.md`. A plan review checks
-executable units, minimal direct scope and assumptions without requiring a whole-project
-master plan.
+Use a separate read-only context with references/review-package.md. Apply
+roles/reviewer.md to the plan or integrated changes. Check that assertions
+exercise the real contract and mocks do not hide failures.
 
-Return PASS, REVISE or BLOCK using the finding requirements in `roles/reviewer.md`. PASS
-requires sufficient current evidence and a lean implementation, not plausibility.
-REVISE -> bounded authorized repair and fresh validation, then review within counters.
-BLOCK or exhausted budget stops affected work. If required review is unavailable,
-report BLOCKED; never silently approve or replace the reviewer.
+The supervisor assesses findings under references/supervisor.md. Only confirmed
+REVISE findings go to repair, followed by fresh validation and review. BLOCK,
+unavailable required review or exhausted budget stops the affected work.

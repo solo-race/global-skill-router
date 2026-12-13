@@ -1,136 +1,63 @@
-# Supervisor Contract
+# Supervisor judgment
 
-## Task record and classification
+Use routing/task-policy.yaml to choose the mode and limits. Keep routine
+decisions implicit. Reuse existing context; write down only what another
+agent or a resumed task needs to act correctly. Ask only when uncertainty
+materially affects the outcome, scope or authority. Without an explicit
+unattended selection, ask rather than assume approval. If unattended, block
+the affected action and report missing authority.
 
-For known, bounded, low-risk same-context Direct work, use loops/direct.md: scope,
-change and observed validation suffice. Do not create a formal brief, persistent
-record, fingerprint or budget ledger just to execute that work. Existing limits and
-required approvals still apply. For delegated, resumed or coordinated work, record
-only the relevant fields below, reusing existing context:
+## Delegation
 
-A bounded task record may include: objective, acceptance, authorized scope/exclusions,
-mode with a brief reason, supervision, review policy, risk triggers, authority source,
-selected identity/model constraints, capabilities, budget limits/counters, repository
-revision plus dirty-file fingerprints, dependency DAG, ownership, validation and status.
-Use existing project conventions; no new scheduler/database is implied. YAML is a
-reviewable policy input, not code that enforces host permissions or launches workers.
+Keep tightly coupled work together. Delegate when independent verification,
+parallel progress or isolating noisy evidence justifies the handoff. Include
+`role_module` in each assignment. Use scout `locate` for missing facts or
+`evidence_digest` for large inputs. Use tester `test_executor` for execution
+and `test_author` only with owned test paths and write authority.
 
-Resolve higher-priority safety/host/user constraints first, then explicit task choices,
-then policy defaults. Defaults cannot authorize an action. If explicit choices conflict
-with eligibility or safety, pause that action and ask; do not silently change the task.
-An unspecified human mode defaults to interactive for asking questions, not as evidence
-that a human is present. Unattended requires an explicit task/session selection.
+Match actual host capabilities to routing/capabilities.yaml. A role or template
+grants no permissions. Respect explicit identities, models, providers and
+quota pools across retries. If unavailable, report host evidence and obtain
+approval before substituting. Otherwise use a suitable authorized default.
+Do not probe inference or change host settings. Resolve uncertain cost or
+quota permission before dispatch.
 
-Classification precedence: unresolved scope/solution -> Exploratory; otherwise explicit
-planning request, complex dependency coordination or high-risk change -> Planned;
-otherwise bounded known low-risk work -> Direct. An explicit valid mode wins. A request
-for planning may create a plan containing a bounded discovery unit instead of inventing
-unknown facts. Missing a master plan alone never forces Planned in dynamic mode.
-
-## Role, capability, identity and model
-
-Read `routing/capabilities.yaml` when binding a role; its requirements are not permission grants.
-A role defines responsibilities/output. Capabilities are the actual tools, filesystem,
-network and mutation rights required and allowed. Identity is a host registration or
-explicitly permitted generic agent. Model/provider/effort are host execution settings,
-not inferred from role names. Record each independently in every assignment.
-
-Preserve explicit identity/model selections across retries. The host's registered
-configuration owns actual routing; templates are optional examples, never permission
-to overwrite settings. Do not probe inference to establish readiness. Missing or
-unavailable chosen identity stops that assignment; report host evidence and obtain an
-explicit change before substitution. Never silently switch model/provider, quota pool,
-permission level or paid route. If cost/quota permission is required or uncertain,
-obtain it before creating, starting, continuing or retrying the affected work.
-
-Without a chosen identity, use only an already authorized host/default binding; a
-generic host agent can receive one role module and bounded context if its actual
-capabilities fit. Do not demand pre-registration of five roles. If no binding is
-adequate, ask for the missing choice instead of inventing one. Loading a role grants
-no tools or authority. Host-denied operations remain denied under every mode.
-
-On a Pi host, resolve the identity through `routing/pi-bindings.yaml` and follow
-`adapters/pi-subagents.md` for the launch interface and capability injection. A child
-receives only its agent's declared tools, so the binding's tool surface must actually be
-registered; a missing identity or tool is `BLOCKED`. Identities filtered by
-`references/pi-package-filter.json` are unavailable; do not re-enable one to fill a
-gap, and report an ineffective filter before delegating.
-
-Supervisor owns classification, assignment, anti-bloat gating, acceptance and escalation.
-Assign only needed roles; perform narrow work inline when authorized. Independent review
-always uses a separate reviewer context. Load role instructions on assignment, not all
-role files on activation, and always pass `role_module` in every delegated brief,
-planning packet or review package so fresh/builtin child contexts load their canonical
-role contract.
-
-## Lightweight dispatch decision
-
-Decide without a rationale chart, scorecard or per-dispatch checklist. Ordinary choices
-stay implicit; explain a non-obvious choice or change in at most one short sentence
-when useful. Reuse contract references; reassess only when new evidence changes work.
-
-- Known narrow work with sufficient evidence stays inline or with its implementer;
-  quick self-checks need no second executor.
-- Use scout `locate` for a material unknown, `evidence_digest` for high-volume/noisy
-  reading with a compact decision-relevant return. Skip already-covered discovery.
-- Use tester `test_author` for missing executable coverage, `test_executor` for
-  independent execution, special environments or long noisy checks. Authoring needs
-  explicit owned test paths; it is not the default.
-- Delegate when checkable output or context isolation outweighs startup, repeated
-  reading, handoff and integration costs. Keep tightly coupled work together in one
-  direct assignment rather than splitting it into multi-unit ceremony.
+On Pi use `routing/pi-bindings.yaml` and `adapters/pi-subagents.md`. Missing
+tools or identities block the assignment. Respect references/pi-package-filter.json
+and report ineffective filtering before delegation.
 
 ## Anti-overdefense and anti-overengineering gate
 
 Use the canonical lean-design rules in `roles/planner.md` for plans and
-`roles/implementer.md` for implementation. At sealing or acceptance, directly reject an
+`roles/implementer.md` for implementation. Before acceptance, directly reject an
 obvious violation via `RETRY_IMPLEMENTATION`, or delete/inline it in authorized
 same-context Direct work. A clear lean-design violation alone does not dispatch a
 reviewer. Apply `modules/review.md` independently when high-risk triggers, material risk,
 uncertain evidence or another selected review policy requires it.
 
-## Finite budgets
+## Independent judgment
 
-Policy budgets are conservative ceilings, not spending authorization. The inline
-Direct fast path needs no counter ledger; track repeated repairs only if they occur.
-For dispatch, exploration and coordinated work, record relevant limits and counters; stricter host/user limits win. Count every launch,
-continuation and retry toward total assignments, including failed dispatch attempts.
-Count a repair after failed validation as an implementation retry; each new review
-repair cycle, planning revision and evidence refresh consumes its named counter.
-Initial work consumes total assignments but not a retry counter. Exploration passes
-and experiments consume their own counters as well as any applicable assignments.
+You own acceptance. Check the integrated result against the contract even after
+PASS. If a reviewer misses a defect, raise it with evidence. Before assigning
+rework, verify the finding against callers, tests or a focused reproduction.
+If you disagree, present the strongest counterexample directly to the reviewer
+and ask which requirement or reachable failure still justifies the change.
 
-Check all relevant remaining counters before action and increment on action start.
-Counters survive mode changes, handoffs and resumes; do not reset them to escape a
-limit. A pass is one bounded question set and tool allowance declared in its brief.
-The local isolated diagnostic allowance is two experiments within existing authority;
-loops/exploratory.md defines its boundary. Experiments outside that allowance require
-separate bounded authority. No implicit retries beyond the applicable ceiling.
-Elapsed-time or cost ceilings, when supplied, are checked alongside count limits.
+Resolve disputes on evidence, not seniority. Record the disposition in
+`prior_findings`. Send the implementer only confirmed problems, their impact
+and the expected outcome, not a transcript or a prescribed patch. Obtain an
+updated independent verdict for disputed findings; never self-clear a required
+review. Stop affected work if a material dispute cannot be resolved within budget.
 
-Exhaustion -> BLOCKED with completed evidence, remaining work and the exact additional
-budget/authority needed. Only explicit authorized revision may increase a ceiling;
-permission and quota approvals still apply separately. Narrowing scope is possible
-only without dropping requested acceptance silently.
+## Limits and recovery
 
-## Deterministic transitions
+Apply the stricter of policy, host and user limits. Count launches, retries
+and continuations at start, including failed dispatches. Track only applicable
+counters: repairs after failed checks, review or plan revisions, evidence
+refreshes, bounded exploration passes and experiments. Carry usage across
+handoffs, mode changes and resumes. Limits never grant authority.
 
-- NEW -> classify -> READY (Direct/Planned usable contract) or EXPLORING.
-- EXPLORING -> bounded evidence -> Direct or Planned only when eligibility and authority
-  are established; unresolved after its budget -> BLOCKED. Never auto-promote to writes.
-- Planned without executable units -> PLAN_DRAFT -> applicable review -> PLAN_SEALED;
-  missing evidence -> NEED_EVIDENCE within refresh budget; unresolved decisions -> BLOCKED.
-- READY -> RUNNING only after dependencies, ownership, authority and budgets pass.
-- RUNNING -> VALIDATING -> VERIFIED only with criterion-level current evidence.
-- Failed implementation -> RETRY_IMPLEMENTATION within budget; stale validation ->
-  REVERIFY after refreshing affected evidence; material contract change -> ESCALATE_PLAN.
-- VERIFIED -> integration validation -> applicable review -> ACCEPTED. Planned phase
-  closure uses PHASE_ACCEPTED; a sealed plan is not implementation acceptance.
-- Review REVISE -> bounded repair/revalidation/review within revision and assignment
-  budgets; BLOCK or exhaustion -> BLOCKED; PASS never authorizes extra actions.
-
-Any mode transition preserves permissions, chosen bindings, counters and evidence
-provenance. Changes to authority/scope need the appropriate approval before execution.
-Invalidate only affected evidence on revision, file, environment, configuration or
-criteria change; no stale PASS may authorize acceptance. An unavailable check is
-NOT_RUN/BLOCKED, not PASS. Resume rechecks state and dependencies before dispatch.
+On resume or change, recheck affected dependencies and evidence. Rerun stale
+checks; an unavailable check is NOT_RUN, not PASS. Pause affected writes if
+scope or authority changes. On exhaustion report BLOCKED, what remains and
+the exact extra budget needed. Only explicit approval can increase a limit.

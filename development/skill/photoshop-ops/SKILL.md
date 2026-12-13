@@ -1,6 +1,6 @@
 ---
 name: photoshop-ops
-description: Govern authorized document operations through registered MCP; Use when operating selected local Adobe Photoshop documents.
+description: Operate local Photoshop documents. Use when inspecting or editing selected documents through registered MCP.
 ---
 
 # Photoshop Operations

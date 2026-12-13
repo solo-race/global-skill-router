@@ -1,6 +1,6 @@
 ---
 name: runtime-ops
-description: Host-neutral control framework for operating registered external tools through explicit adapters with capability checks, preserved failure semantics, recoverable mutation, and evidence-bounded verification claims. Use when a task can read, inspect, modify, execute, migrate, test, or otherwise affect a host environment and the agent must load the adapter contract before acting.
+description: Run host tools through registered adapters. Use when inspecting, changing or testing Office VBA or Android/Gradle projects with host tools.
 ---
 
 # Runtime Operations

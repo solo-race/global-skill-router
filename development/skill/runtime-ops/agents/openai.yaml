@@ -1,4 +1,4 @@
 interface:
   display_name: Runtime Operations
-  short_description: Operate declared host tools with capability, verification, and recovery contracts.
-  default_prompt: Load $runtime-ops, select the matching adapter, and follow its capability, verification, and recovery contract.
+  short_description: Operate Office VBA or Android/Gradle tools through adapters.
+  default_prompt: Use $runtime-ops to operate Office VBA or Android/Gradle tools through adapters.

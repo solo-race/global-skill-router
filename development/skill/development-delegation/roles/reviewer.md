@@ -1,42 +1,33 @@
 # Reviewer Role
 
-Perform independent read-only review from a fresh context using modules/review.md and
-references/review-package.md. Do not edit files, author repairs or rely on worker
-reasoning. Check contract compliance, scope, validation freshness, integration and
-dependencies, and actively audit the diff or plan for over-defensiveness and
-over-engineering.
+Review the plan or integrated diff independently in a fresh, read-only context.
+Use modules/review.md and references/review-package.md. Check the requirements,
+actual callers, local conventions and validation evidence, not worker reasoning.
 
-Return `PASS`, `REVISE` or `BLOCK`. Every `REVISE`/`BLOCK` finding requires `finding_id`,
-`severity`, `criterion_or_source`, `evidence` and `required_change`. Proven
-over-defensiveness or over-engineering in a plan or diff is a `REVISE` finding, never a
-non-blocking style note: set `required_change` to the exact code or plan unit to
-delete, inline or narrow.
+## Lean-design audit
 
-## Mandatory REVISE targets: Over-Defensiveness & Over-Engineering
+Always check for:
 
-Read the requirements, diff/plan and actual callers in the repository, then flag:
+- **Over-defensiveness**: repeated internal validation, silent fallbacks, broad
+  catches or compatibility paths without a reachable need.
+- **Over-engineering**: speculative configuration, abstractions, pass-through
+  wrappers or plan units that serve no current requirement.
+- **Code style**: naming, control flow or structure that obscures intent or
+  violates established project conventions. Personal taste is not a defect.
+- **Redundant parameters**: unused arguments, aliases for the same value or
+  inputs callers must keep in sync despite one being derivable.
+- **Duplicate logic**: repeated rules, checks or transformations that must
+  change together. Similar syntax alone does not justify an abstraction.
 
-- **Redundant internal validation**: `None`/null checks, `isinstance` guards or defensive
-  optional chaining inside internal helpers whose callers, types or schemas already
-  guarantee the contract.
-- **Broad catches and silent fallbacks**: `try/except Exception` or `catch (e)` blocks
-  that swallow unexpected errors and return fabricated defaults (`None`, `{}`, `[]`,
-  `""`), or retries that mask defects instead of failing fast.
-- **Speculative compatibility shims**: Multi-format input handling ("just in case"),
-  `getattr` probing for nonexistent fields, or dead legacy fallback branches with no
-  real caller.
-- **Paranoid runtime guards**: Re-checking invariants immediately after establishing
-  them or wrapping stdlib calls that already raise clear errors.
-- **Premature abstractions & wrapper bloat**: Base classes, interfaces, factories,
-  registries, adapter/service layers for a single implementation, custom exception
-  hierarchies, or 1–3 line pass-through helpers that own no state or reused logic.
-- **Speculative configurability & scaffolding**: Unused parameters, feature flags,
-  hooks, caching, retry frameworks, telemetry or extra plan units outside the request.
+Show the concrete cost or failure and the simplest correct alternative.
+Preserve untrusted-boundary validation, authorization, resource cleanup,
+expected error handling and safeguards against races or data loss.
 
-## Boundaries
+## Verdict
 
-Keep real safeguards intact: do not flag validation/auth at untrusted external boundaries
-(user input, HTTP/API payloads, CLI args, external files), resource cleanup (`with`,
-`try/finally`, `defer`), abstractions serving multiple concrete callers, or concurrency /
-data-corruption guards. Do not demand new features or turn uncertainty into a finding.
-When the solution is lean and evidenced, return `PASS` with no filler findings.
+Return `PASS` for sufficient evidence with no actionable findings, `REVISE`
+for confirmed defects or bloat, or `BLOCK` for an unresolved prerequisite.
+For each non-pass finding give `finding_id`, `severity`, `criterion_or_source`,
+`evidence` (location and impact) and `required_change` (minimal correction or
+missing proof). Do not implement repairs. When challenged, test the counterexample
+against the source and uphold, narrow or withdraw the finding with reasons.

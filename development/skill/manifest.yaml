@@ -57,7 +57,7 @@ skills:
     composed_of: []
     entrypoint: true
     version: "0.1.0"
-    description: Domain-neutral research investigation framework.
+    description: Verify entity, facility or project claims against sources using a research profile.
   - name: runtime-ops
     path: development/skill/runtime-ops
     status: active
@@ -70,7 +70,7 @@ skills:
     composed_of: []
     entrypoint: true
     version: "0.1.0"
-    description: Host-neutral runtime operations framework.
+    description: Operate Office VBA or Android/Gradle tools through adapters.
   - name: kotlin-tooling
     path: development/skill/kotlin-tooling
     status: active
@@ -91,13 +91,13 @@ skills:
     routing_scope: global
     routing_priority: 100
     routing_outcome: continue
-    routing_selector: Repository work needing bounded direct execution, planning/re-planning, exploratory investigation, or dependency-aware delegated implementation.
+    routing_selector: Plan, investigate, implement or review repository changes.
     scenarios: []
     deps: []
     composed_of: []
     entrypoint: true
     version: "0.3.0"
-    description: Select risk-based execution paths and assign role modules on demand while preserving authority, independent review, and evidence gates.
+    description: Plan, investigate, implement or review repository changes.
   - name: photoshop-ops
     path: development/skill/photoshop-ops
     status: active
@@ -105,13 +105,13 @@ skills:
     routing_scope: global
     routing_priority: 80
     routing_outcome: terminal
-    routing_selector: Operate selected local Adobe Photoshop documents through registered MCP; excludes imagegen, repository implementation, and MCP security review.
+    routing_selector: Operate selected local Photoshop documents via registered MCP; not imagegen, repository changes or MCP security review.
     scenarios: []
     deps: []
     composed_of: []
     entrypoint: true
     version: "0.1.0"
-    description: Authorized local Photoshop document operations through registered MCP under project art and output rules.
+    description: Inspect or edit selected local Photoshop documents via MCP.
   - name: global-skill-router
     path: development/skill/global-skill-router
     status: active
@@ -121,7 +121,7 @@ skills:
     composed_of: [development-delegation, research-investigation, runtime-ops, kotlin-tooling, photoshop-ops]
     entrypoint: true
     version: "0.1.0"
-    description: Thin router for selective loading of managed skill modules.
+    description: Match tasks to global and scenario skills.
 
 adapters:
   - name: vba-office
@@ -131,13 +131,6 @@ adapters:
     environments: [win-access-vba]
     version: "0.1.0"
     description: Microsoft Office VBA runtime adapter.
-  - name: sql-server
-    path: development/skill/runtime-ops/adapters/sql-server.md
-    status: planned
-    owner_skill: runtime-ops
-    environments: [win-access-vba]
-    version: "0.1.0"
-    description: Planned SQL Server runtime adapter.
   - name: android-gradle
     path: development/skill/runtime-ops/adapters/android-gradle.md
     status: active
@@ -145,10 +138,3 @@ adapters:
     environments: [win-android]
     version: "0.1.0"
     description: Android and Gradle runtime adapter.
-  - name: wsl-python
-    path: development/skill/runtime-ops/adapters/wsl-python.md
-    status: planned
-    owner_skill: runtime-ops
-    environments: [wsl-python]
-    version: "0.1.0"
-    description: Planned WSL Python runtime adapter.

@@ -1,6 +1,6 @@
 ---
 name: kotlin-tooling
-description: Kotlin-specific toolchain, project-identity, and migration guidance for Android and Kotlin repositories. Use when deciding between Kotlin Toolchain and Gradle, classifying Kotlin or AGP migrations, or preserving Kotlin source-set and plugin semantics.
+description: Guide Kotlin project decisions. Use when choosing Kotlin Toolchain or Gradle, identifying KMP source sets or planning Kotlin and AGP migrations.
 ---
 
 # Kotlin Tooling

@@ -25,7 +25,6 @@ not broaden discovery or touch unowned files.
 
 ## Validation and handoff
 
-Run only the self-checks assigned in the brief (skip checks assigned to `tester`) and
-report exact commands, exit codes and outputs. Return changed files, resulting
-revision/dirty fingerprint, observed checks, or `BLOCKED` with the exact missing
-evidence, scope or authority.
+Choose focused checks within scope, including required checks not assigned to
+a tester. Report changed paths, the tested state, commands, exit codes and
+decisive results. Identify any missing evidence or authority that blocks work.

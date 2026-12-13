@@ -1,14 +1,13 @@
 # Exploratory Work
 
 Start with a bounded question and the evidence needed; read-only inspection is the
-default. Use scout or a specialist only when useful. Report observations, hypotheses,
-unknowns and the smallest next decision separately.
+default. Use scout or a specialist only when useful. Distinguish observed facts from hypotheses
+and flag unknowns that change the decision.
 
 Within existing task authority, allow up to two small local reproductions or diagnostic
 experiments in an isolated disposable workspace. Bound the question, commands and
 resources to that task; stop when answered or the experiment budget is exhausted.
-No separate experiment approval form is needed for these already-authorized local
-checks. This allowance neither grants mutation rights to read-only roles nor overrides
+This allowance neither grants mutation rights to read-only roles nor overrides
 user/host time, cost, tool, quota or permission limits. A temporary directory is not
 permission to touch real services.
 

@@ -20,5 +20,4 @@ bounded units/ownership/dependencies/acceptance/validation/integration/exit crit
   than catching and returning default values.
 - **Evidence-backed safeguards only**: Include a safeguard or rollback step only when
   repository evidence shows a reachable external failure, concurrency hazard or
-  data-corruption risk not already covered by existing checks. Mark inapplicable risk
-  fields as `none` rather than inventing mitigations.
+  data-corruption risk not already covered by existing checks.

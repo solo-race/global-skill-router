@@ -1,6 +1,6 @@
 ---
 name: research-investigation
-description: Evidence-first framework for reconstructing reviewable claims about externally documented entities, facilities, organizations, or projects from bounded accessible sources. Use when a task requires source admissibility, explicit confirmed/inferred/unknown/conflicting states, visible coverage gaps, conflict preservation, and a profile-defined investigation model before human review.
+description: Investigate entities, facilities and projects. Use when reconstructing claims from external sources for human review.
 ---
 
 # Research Investigation

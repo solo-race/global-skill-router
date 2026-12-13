@@ -1,4 +1,4 @@
 interface:
   display_name: Research Investigation
-  short_description: Reconstruct reviewable, evidence-bound claims from accessible sources.
-  default_prompt: Load $research-investigation and choose the applicable profile before bounded discovery.
+  short_description: Verify entity, facility or project claims against sources using a research profile.
+  default_prompt: Use $research-investigation to verify entity, facility or project claims against sources using a research profile.

@@ -126,15 +126,17 @@ For heavier skills, extend toward the five-layer stack reviewed in `architecture
 - **Planned exclusion:** planned Skills and adapters are registration records, not runtime
   capabilities, even if a development directory happens to exist. Planned entries never enter
   route shards or `library/`.
-- **Managed operations:** the standard commands are `uv run python development/tools/deploy_skills.py`
-  (read-only plan), `--apply`, `--verify`, and `--rollback`. The default target root is the Pi user
-  skill catalog `~/.agents/skills`; pass `--target-root PATH` for a project, test, or other host
-  skill root. Apply stages a complete payload, keeps at most one
-  tool-owned previous snapshot beside the target root, verifies hashes/layout/routes, and
-  restores the previous managed router if replacement or verification fails.
-- **Drift and coexistence:** `--verify` reports missing, extra, or changed managed files without
-  overwriting them. The manager only owns `<target-root>/global-skill-router` and its dedicated
-  snapshot; legacy or unrelated Skills such as `vba-skill` are left byte-for-byte untouched.
+- **Deployment:** `uv run python development/tools/deploy_skills.py` previews host detection,
+  skipped modules/adapters and conflicts. Plan, `--apply` and `--verify` use the same host
+  checks for Photoshop, Illustrator, Excel/Access, Android tooling and WSL.
+- **Roles:** the default `~/.agents/skills` target also installs delegation profiles into
+  `~/.codex/agents` and `~/.pi/agent/agents`. Other `--target-root PATH` values keep both
+  hidden directories inside PATH. Registry examples, global config and unrelated roles are untouched.
+- **Conflicts:** `--apply` shows diffs before replacing or deleting files. Answer `true` to
+  continue or `false` to cancel the whole operation. Without a terminal conflicts cancel
+  unless explicitly approved with `--overwrite true`; `--overwrite false` always declines.
+  Unmanaged router directories are never replaced. `--rollback` restores the last router
+  and role snapshot, refusing to overwrite subsequent edits to affected roles.
 
 ## Testing & QA
 

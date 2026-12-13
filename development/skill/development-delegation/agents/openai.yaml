@@ -1,4 +1,4 @@
 interface:
   display_name: "Development Delegation"
-  short_description: "Bounded direct, planned or exploratory work with dynamic roles."
-  default_prompt: "Use $development-delegation to classify the task, preserve authority and chosen identities, continue routing, and assign only needed roles with validation and risk-based review."
+  short_description: Plan, investigate, implement or review repository changes.
+  default_prompt: Use $development-delegation to plan, investigate, implement or review repository changes.

@@ -1,5 +1,4 @@
 interface:
   display_name: Kotlin Tooling
-  short_description: Classify Kotlin Toolchain, KMP, and AGP decisions without duplicating Gradle execution.
-  default_prompt: Load $kotlin-tooling for Kotlin-specific project classification, toolchain guidance, or migration decisions; use runtime-ops for execution.
-
+  short_description: Choose Kotlin tooling, identify KMP layouts or plan Kotlin and AGP migrations.
+  default_prompt: Use $kotlin-tooling to choose Kotlin tooling, identify KMP layouts or plan Kotlin and AGP migrations.

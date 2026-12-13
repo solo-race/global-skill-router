@@ -182,8 +182,8 @@ def test_router_delegates_adapter_matching_and_path_validation_to_runtime_ops():
     router_contract = " ".join(router.split())
     runtime_contract = " ".join(runtime.split())
 
-    assert "Pass the selected route's nested `adapters` mapping and `router_root` unchanged" in router_contract
-    assert "it does not match adapters or resolve their paths" in router_contract
+    assert "Pass `router_root` and the route's `adapters` mapping unchanged" in router_contract
+    assert "The module selects and validates adapters" in router_contract
     assert "module alone matches task and host/toolchain evidence" in runtime_contract
     assert "zero matches means unavailable, multiple matches mean ambiguous" in runtime_contract
     assert "Resolve the unique `adapter_path` against `router_root`; do not scan for alternatives" in runtime_contract
@@ -195,7 +195,7 @@ def test_real_manifest_v4_is_green_and_routes_are_explicit():
     assert report["ok"] is True, report["errors"]
     manifest = yaml.safe_load(validate_skills.DEFAULT_MANIFEST.read_text(encoding="utf-8"))
     assert report["sources_checked"] == len(manifest["sources"])
-    assert report["adapters_checked"] == 4
+    assert report["adapters_checked"] == 2
     assert report["routes"]["global"]["skills"] == [
         {"name": "development-delegation", "status": "active", "routing_priority": 100, "routing_outcome": "continue"},
         {"name": "photoshop-ops", "status": "active", "routing_priority": 80, "routing_outcome": "terminal"},
@@ -210,7 +210,6 @@ def test_real_manifest_v4_is_green_and_routes_are_explicit():
         {"name": "runtime-ops", "status": "active", "routing_priority": 0, "routing_outcome": "terminal"},
     ]
     assert report["routes"]["win-access-vba"]["adapters"] == [
-        {"name": "sql-server", "owner_skill": "runtime-ops", "status": "planned"},
         {"name": "vba-office", "owner_skill": "runtime-ops", "status": "active"},
     ]
     assert report["routes"]["win-android"]["adapters"] == [
@@ -220,9 +219,7 @@ def test_real_manifest_v4_is_green_and_routes_are_explicit():
         {"name": "global-skill-router", "status": "active"},
         {"name": "research-investigation", "status": "active", "routing_priority": 0, "routing_outcome": "terminal"},
     ]
-    assert report["routes"]["wsl-python"]["adapters"] == [
-        {"name": "wsl-python", "owner_skill": "runtime-ops", "status": "planned"},
-    ]
+    assert report["routes"]["wsl-python"]["adapters"] == []
 
     manifest = yaml.safe_load(validate_skills.DEFAULT_MANIFEST.read_text(encoding="utf-8"))
     source = next(

@@ -700,14 +700,14 @@ def test_real_manifest_routes_runtime_ops_and_copies_only_active_adapters(tmp_pa
             "name": "development-delegation",
             "routing_priority": 100,
             "routing_outcome": "continue",
-            "selector": "Repository work needing bounded direct execution, planning/re-planning, exploratory investigation, or dependency-aware delegated implementation.",
+            "selector": "Plan, investigate, implement or review repository changes.",
             "skill_path": "library/development-delegation/MODULE.md",
         },
         {
             "name": "photoshop-ops",
             "routing_priority": 80,
             "routing_outcome": "terminal",
-            "selector": "Operate selected local Adobe Photoshop documents through registered MCP; excludes imagegen, repository implementation, and MCP security review.",
+            "selector": "Operate selected local Photoshop documents via registered MCP; not imagegen, repository changes or MCP security review.",
             "skill_path": "library/photoshop-ops/MODULE.md",
         },
     ]
@@ -1068,6 +1068,71 @@ def test_cli_plan_is_read_only(tmp_path, capsys):
     assert result["managed_scope"] == ["global-skill-router"]
     assert result["unmanaged_paths_untouched"] is True
     assert not target_root.exists()
+
+
+def test_cli_role_conflict_and_initial_rollback(tmp_path, capsys, monkeypatch):
+    root = tmp_path / "skills"
+    role = root / ".codex/agents/reviewer.toml"
+    role.parent.mkdir(parents=True)
+    role.write_bytes(b"local reviewer")
+    args = ["--target-root", str(root)]
+    monkeypatch.setattr(deploy_skills, "_detect_hosts", lambda: dict.fromkeys(
+        ("office", "android", "photoshop", "illustrator", "wsl"), False))
+    assert deploy_skills.main(args) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["scenarios"] == []
+    assert plan["modules"] == ["development-delegation"]
+    assert "-local reviewer" in plan["conflicts"][str(role)]
+    assert deploy_skills.main(args + ["--apply", "--overwrite", "false"]) == 1
+    assert "-local reviewer" in capsys.readouterr().err
+    assert not (root / deploy_skills.ROUTER_NAME).exists()
+    assert role.read_bytes() == b"local reviewer"
+    assert deploy_skills.main(args + ["--apply", "--overwrite", "true"]) == 0
+    assert deploy_skills.main(args + ["--verify"]) == 0
+    assert deploy_skills.main(args + ["--apply"]) == 0
+    assert deploy_skills.main(args + ["--rollback"]) == 0
+    assert role.read_bytes() == b"local reviewer"
+    assert not (root / ".pi/agent/agents/tester.md").exists()
+    assert not (root / deploy_skills.ROUTER_NAME).exists()
+
+
+def test_cli_confirm_and_restore_local_edits(tmp_path, monkeypatch, capsys):
+    import io
+
+    root = tmp_path / "skills"
+    args = ["--target-root", str(root)]
+    assert deploy_skills.main(args + ["--apply"]) == 0
+    skill = root / deploy_skills.ROUTER_NAME / "SKILL.md"
+    role = root / ".pi/agent/agents/tester.md"
+    skill.write_bytes(b"custom skill")
+    role.write_bytes(b"custom role")
+    assert deploy_skills.main(args + ["--verify"]) == 1
+    assert "missing or changed role" in capsys.readouterr().out
+    stream = io.StringIO("true\n")
+    monkeypatch.setattr(stream, "isatty", lambda: True)
+    monkeypatch.setattr(deploy_skills.sys, "stdin", stream)
+    assert deploy_skills.main(args + ["--apply"]) == 0
+    diff = capsys.readouterr().err
+    assert "-custom skill" in diff and "-custom role" in diff
+    assert deploy_skills.main(args + ["--rollback"]) == 0
+    assert skill.read_bytes() == b"custom skill"
+    assert role.read_bytes() == b"custom role"
+
+
+def test_role_failure_recovers_local_router(tmp_path, monkeypatch):
+    root = tmp_path / "skills"
+    payload = _build(deploy_skills.DEFAULT_MANIFEST, tmp_path / "stage")
+    deploy_skills.apply_payload(root, payload)
+    skill = root / deploy_skills.ROUTER_NAME / "SKILL.md"
+    skill.write_bytes(b"local edit")
+
+    def fail_write(paths, backup):
+        raise OSError("role write failed")
+
+    monkeypatch.setattr(deploy_skills.deploy_roles, "apply_roles", fail_write)
+    with pytest.raises(deploy_skills.DeploymentError, match="previous snapshot restored and verified"):
+        deploy_skills.apply_payload(root, payload, roles={})
+    assert skill.read_bytes() == b"local edit"
 
 
 def _routing_contract(payload):

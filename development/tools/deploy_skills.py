@@ -10,6 +10,7 @@ plan; ``--apply`` is required to change a target skill root.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import os
@@ -23,6 +24,7 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 try:
+    import deploy_roles
     import validate_skills
 except ModuleNotFoundError:  # pragma: no cover - exercised when imported by path
     import importlib.util
@@ -32,6 +34,9 @@ except ModuleNotFoundError:  # pragma: no cover - exercised when imported by pat
     validate_skills = importlib.util.module_from_spec(_SPEC)
     assert _SPEC.loader is not None
     _SPEC.loader.exec_module(validate_skills)
+    _SPEC = importlib.util.spec_from_file_location("deploy_roles", Path(__file__).with_name("deploy_roles.py"))
+    deploy_roles = importlib.util.module_from_spec(_SPEC)
+    _SPEC.loader.exec_module(deploy_roles)
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -204,8 +209,8 @@ def _validate_route_index(index: object, router_root: Path) -> set[str]:
         global_names.add(name)
 
     scenarios = index.get("scenarios")
-    if not isinstance(scenarios, list) or len(scenarios) != len(SCENARIOS):
-        raise DeploymentError("route index scenarios must contain the fixed scenario vocabulary")
+    if not isinstance(scenarios, list):
+        raise DeploymentError("route index scenarios must be a list")
 
     seen_names: set[str] = set()
     declared_paths: set[str] = set()
@@ -316,7 +321,7 @@ def _validate_route_index(index: object, router_root: Path) -> set[str]:
                     name,
                 )
 
-    if seen_names != set(SCENARIOS):
+    if schema_version != ROUTE_INDEX_SCHEMA_VERSION and seen_names != set(SCENARIOS):
         raise DeploymentError("route index scenarios do not match the fixed vocabulary")
     if not routes_dir.is_dir():
         raise DeploymentError("route index routes directory is missing")
@@ -400,12 +405,99 @@ def _router_entry(data: dict) -> dict:
     return routers[0]
 
 
-def _planned_adapter_files(data: dict) -> dict[str, set[str]]:
-    """Return manifest-authoritative planned adapter filenames by owner."""
+def _installed(exe: str, *patterns: str) -> bool:
+    """Read installation evidence only; never launch a host application."""
+    if shutil.which(exe):
+        return True
+    if os.name != "nt":
+        return False
+    import winreg
+
+    key = rf"Software\Microsoft\Windows\CurrentVersion\App Paths\{exe}"
+    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            path = winreg.QueryValue(hive, key)
+        except FileNotFoundError:
+            continue
+        if Path(os.path.expandvars(path.strip('"'))).is_file():
+            return True
+    return any(
+        path.is_file()
+        for variable in ("ProgramFiles", "ProgramFiles(x86)")
+        if (root := os.getenv(variable))
+        for pattern in patterns
+        for path in Path(root).glob(pattern + "/" + exe)
+    )
+
+
+def _wsl_available() -> bool:
+    if os.getenv("WSL_DISTRO_NAME"):
+        return True
+    if os.name != "nt" or not shutil.which("wsl.exe"):
+        return False
+    import winreg
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Lxss") as key:
+            return winreg.QueryInfoKey(key)[0] > 0
+    except FileNotFoundError:
+        return False
+
+
+def _detect_hosts() -> dict[str, bool]:
+    sdk_paths = [os.getenv("ANDROID_HOME"), os.getenv("ANDROID_SDK_ROOT")]
+    if local := os.getenv("LOCALAPPDATA"):
+        sdk_paths.append(Path(local) / "Android" / "Sdk")
+    return {
+        "photoshop": _installed("Photoshop.exe", "Adobe/Adobe Photoshop *"),
+        "illustrator": _installed("Illustrator.exe", "Adobe/Adobe Illustrator */Support Files/Contents/Windows"),
+        "office": any(
+            _installed(exe, "Microsoft Office/root/Office*", "Microsoft Office/Office*")
+            for exe in ("EXCEL.EXE", "MSACCESS.EXE")
+        ),
+        "android": bool(
+            _installed("studio64.exe", "Android/Android Studio/bin")
+            or shutil.which("adb") or shutil.which("gradle")
+            or any((Path(p) / "platforms").is_dir() for p in sdk_paths if p)
+        ),
+        "wsl": _wsl_available(),
+    }
+
+
+def _filter_hosts(data: dict) -> dict:
+    """Narrow the loaded manifest before copying files or generating routes."""
+    hosts = _detect_hosts()
+    requirements = {"win-access-vba": "office", "win-android": "android", "wsl-python": "wsl"}
+    available = {name for name, host in requirements.items() if hosts[host]}
+    applications = {"photoshop-ops": "photoshop", "illustrator-ops": "illustrator"}
+    skipped_modules = []
+    skipped_adapters = []
+    for entry in _active_modules(data):
+        name = entry["name"]
+        entry["scenarios"] = [s for s in entry["scenarios"] if s in available]
+        host = applications.get(name)
+        if (host and not hosts[host]) or (entry.get("routing_scope", "scenario") == "scenario" and not entry["scenarios"]):
+            entry["status"] = "skipped"
+            skipped_modules.append(name)
+    for adapter in data.get("adapters", []):
+        if adapter["status"] != "active":
+            continue
+        adapter["environments"] = [s for s in adapter["environments"] if s in available]
+        if not adapter["environments"] or adapter["owner_skill"] in skipped_modules:
+            adapter["status"] = "skipped"
+            skipped_adapters.append(adapter["name"])
+    router = _router_entry(data)
+    router["scenarios"] = [s for s in SCENARIOS if s in available]
+    router["composed_of"] = [name for name in router["composed_of"] if name not in skipped_modules]
+    return {"hosts": hosts, "skipped_modules": skipped_modules, "skipped_adapters": skipped_adapters}
+
+
+def _excluded_adapter_files(data: dict) -> dict[str, set[str]]:
+    """Return planned or unavailable adapter filenames by owner."""
 
     planned: dict[str, set[str]] = {}
     for entry in data.get("adapters", []):
-        if not isinstance(entry, dict) or entry.get("status") != "planned":
+        if not isinstance(entry, dict) or entry.get("status") == "active":
             continue
         owner = entry.get("owner_skill")
         path = entry.get("path")
@@ -446,14 +538,16 @@ def _generated_artifacts(names: list[str]) -> list[str]:
     ]
 
 
-def _copy_module_source(source: Path, destination: Path, planned_files: set[str]) -> None:
-    """Copy a private module without discovery metadata, planned adapters, or generated artifacts."""
+def _copy_module_source(source: Path, destination: Path, excluded_files: set[str]) -> None:
+    """Omit discovery metadata, unavailable adapters and their support files."""
 
     def ignore(directory: str, names: list[str]) -> list[str]:
         relative = Path(directory).resolve().relative_to(source.resolve()).as_posix()
         excluded = set(_generated_artifacts(names))
         if relative == "adapters":
-            excluded.update(planned_files.intersection(names))
+            excluded.update(excluded_files.intersection(names))
+        elif relative in {"scripts", "references", "workflows"}:
+            excluded.update(Path(filename).stem for filename in excluded_files)
         elif relative == "agents":
             excluded.update(name for name in names if name == "openai.yaml")
         return sorted(excluded)
@@ -478,6 +572,7 @@ def _discovery_boundary_errors(router_root: Path) -> list[str]:
 
 
 def _route_payloads(data: dict, root: Path, router_root: Path) -> tuple[dict, dict[str, str]]:
+    scenarios = _router_entry(data)["scenarios"]
     modules = _active_modules(data)
     modules = sorted(modules, key=lambda entry: (-entry["routing_priority"], entry["name"]))
     global_routes = []
@@ -505,14 +600,14 @@ def _route_payloads(data: dict, root: Path, router_root: Path) -> tuple[dict, di
                 "shard": f"_platform/routes/{scenario}.yaml",
                 "selector": SCENARIO_SELECTORS[scenario],
             }
-            for scenario in SCENARIOS
+            for scenario in scenarios
         ],
     }
     shards: dict[str, str] = {}
     routes_dir = router_root / "_platform" / "routes"
     routes_dir.mkdir(parents=True, exist_ok=True)
     _write_yaml(routes_dir / "index.yaml", index)
-    for scenario in SCENARIOS:
+    for scenario in scenarios:
         candidates = []
         for entry in modules:
             name = entry["name"]
@@ -551,7 +646,9 @@ def _route_payloads(data: dict, root: Path, router_root: Path) -> tuple[dict, di
     return index, shards
 
 
-def build_payload(manifest_path: Path = DEFAULT_MANIFEST, staging_root: Path | None = None) -> dict:
+def build_payload(
+    manifest_path: Path = DEFAULT_MANIFEST, staging_root: Path | None = None, *, preflight: bool = False
+) -> dict:
     """Build a complete router payload in ``staging_root``.
 
     The returned mapping contains the staging payload path, validated manifest,
@@ -561,6 +658,7 @@ def build_payload(manifest_path: Path = DEFAULT_MANIFEST, staging_root: Path | N
 
     manifest_path = Path(manifest_path).resolve()
     data, report, root = _load_source(manifest_path)
+    host_report = _filter_hosts(data) if preflight else None
     router_entry = _router_entry(data)
     if staging_root is None:
         tmp_root = REPO_ROOT / ".tmp"
@@ -577,13 +675,13 @@ def build_payload(manifest_path: Path = DEFAULT_MANIFEST, staging_root: Path | N
     library_root = payload_root / "library"
     library_root.mkdir(parents=True, exist_ok=True)
     modules = _active_modules(data)
-    planned_adapter_files = _planned_adapter_files(data)
+    excluded_adapter_files = _excluded_adapter_files(data)
     for entry in modules:
         destination = library_root / str(entry["name"])
         _copy_module_source(
             _entry_path(root, entry),
             destination,
-            planned_adapter_files.get(str(entry["name"]), set()),
+            excluded_adapter_files.get(str(entry["name"]), set()),
         )
 
     discovery_errors = _discovery_boundary_errors(payload_root)
@@ -622,6 +720,7 @@ def build_payload(manifest_path: Path = DEFAULT_MANIFEST, staging_root: Path | N
         "state": state,
         "manifest": data,
         "report": report,
+        "preflight": host_report,
         "index": index,
         "modules": modules,
     }
@@ -866,22 +965,41 @@ def _replace_payload(staging: Path, target: Path) -> None:
             _remove_tree(old)
 
 
-def apply_payload(target_root: Path, payload: dict) -> dict:
+def _verify_restored(root: Path, backup: Path) -> dict:
+    local = backup / "local.json"
+    if not local.is_file():
+        return verify_target(root)
+    expected = json.loads(local.read_text(encoding="utf-8"))
+    if _relative_file_hashes(root / ROUTER_NAME) != expected:
+        return {"ok": False, "errors": ["local snapshot differs from the saved files"]}
+    return {"ok": True, "errors": []}
+
+
+def apply_payload(target_root: Path, payload: dict, *, roles: dict | None = None) -> dict:
     """Apply a built payload and recover the previous managed target on failure."""
 
     target_root = _assert_target_root(target_root)
     target = target_root / ROUTER_NAME
     state = payload["state"]
     current = _load_state(target)
-    if current == state and verify_target(target_root)["ok"]:
+    if not roles and current == state and verify_target(target_root)["ok"]:
         return {"ok": True, "action": "noop", "target": str(target), "state": state}
     backup = backup_root(target_root)
     had_previous = _snapshot(target, backup)
+    if had_previous and (hashes := _relative_file_hashes(target)) != current.get("payload_files"):
+        # A confirmed overwrite must still allow recovery of the user's local edits.
+        (backup / "local.json").write_text(json.dumps(hashes), encoding="utf-8")
     try:
         _replace_payload(Path(payload["payload_root"]), target)
         verification = verify_target(target_root, expected_state=state)
         if not verification["ok"]:
             raise DeploymentError("post-apply verification failed: " + "; ".join(verification["errors"]))
+        if roles is not None:
+            if not had_previous:
+                backup.mkdir(parents=True, exist_ok=True)
+                _assert_no_reparse(backup / "initial.json", "initial snapshot")
+                (backup / "initial.json").write_text(json.dumps(state), encoding="utf-8")
+            deploy_roles.apply_roles(roles, backup / "roles")
     except Exception as exc:
         previous = backup / "previous"
         recovery_error = None
@@ -890,7 +1008,7 @@ def apply_payload(target_root: Path, payload: dict) -> dict:
             _remove_tree(target)
             if had_previous and previous.is_dir():
                 shutil.copytree(previous, target)
-                restored = verify_target(target_root)
+                restored = _verify_restored(target_root, backup)
                 if not restored["ok"]:
                     raise DeploymentError(
                         "restored previous payload failed verification: "
@@ -928,6 +1046,17 @@ def rollback_payload(target_root: Path) -> dict:
     previous = backup / "previous"
     _assert_no_reparse(backup, "backup root")
     _assert_no_reparse(previous, "previous snapshot")
+    role_backup = backup / "roles"
+    deploy_roles.check_roles_rollback(target_root, role_backup)
+    initial = backup / "initial.json"
+    if initial.is_file() and not previous.exists():
+        state = json.loads(initial.read_text(encoding="utf-8"))
+        if not verify_target(target_root, state)["ok"]:
+            raise DeploymentError("refusing to remove a modified initial deployment")
+        deploy_roles.rollback_roles(target_root, role_backup)
+        _remove_tree(target)
+        initial.unlink()
+        return {"ok": True, "action": "rollback", "target": str(target)}
     if not previous.is_dir() or not _is_managed_target(previous):
         raise DeploymentError("no valid previous router snapshot is available")
     current_backup = backup / "rollback-current"
@@ -942,9 +1071,10 @@ def rollback_payload(target_root: Path) -> dict:
     _remove_tree(target)
     try:
         shutil.copytree(previous, target)
-        verification = verify_target(target_root)
+        verification = _verify_restored(target_root, backup)
         if not verification["ok"]:
             raise DeploymentError("rollback verification failed: " + "; ".join(verification["errors"]))
+        deploy_roles.rollback_roles(target_root, role_backup)
     except Exception as exc:
         _remove_tree(target)
         recovery_error = None
@@ -985,7 +1115,7 @@ def _plan_result(target_root: Path, payload: dict) -> dict:
         "managed_scope": [ROUTER_NAME],
         "unmanaged_paths_untouched": True,
         "modules": [entry.get("name") for entry in payload["modules"]],
-        "scenarios": list(SCENARIOS),
+        "scenarios": [item["name"] for item in payload["index"]["scenarios"]],
         "would_change": not same,
         "state": payload["state"],
     }
@@ -1003,6 +1133,8 @@ def parse_args(argv=None):
     modes.add_argument("--apply", action="store_true", help="apply the assembled payload")
     modes.add_argument("--verify", action="store_true", help="verify an installed payload")
     modes.add_argument("--rollback", action="store_true", help="restore the previous snapshot")
+    parser.add_argument("--overwrite", choices=("true", "false"), type=str.lower,
+                        help="allow conflicting files to be replaced (default: ask, otherwise false)")
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST), help=argparse.SUPPRESS)
     return parser.parse_args(argv)
 
@@ -1011,31 +1143,81 @@ def _default_target_root() -> Path:
     return Path.home() / ".agents" / "skills"
 
 
+def _conflicts(target: Path, staged: Path, roles: dict) -> dict:
+    files = dict(roles)
+    _assert_no_reparse(target, "managed target")
+    for path in target.rglob("*"):
+        _assert_no_reparse(path, "managed file")
+        if path.is_file():
+            files[path] = staged / path.relative_to(target)
+    conflicts = {}
+    for dest, source in files.items():
+        if not dest.exists():
+            continue
+        before = dest.read_bytes()
+        after = source.read_bytes() if source.is_file() else None
+        if before == after:
+            continue
+        try:
+            lines = difflib.unified_diff(
+                before.decode().splitlines(), (after or b"").decode().splitlines(),
+                fromfile=str(dest), tofile="incoming" if after is not None else "/dev/null", lineterm="",
+            )
+            diff = "\n".join(lines)
+        except UnicodeDecodeError:
+            diff = "Binary files differ"
+        conflicts[str(dest)] = diff or ("Removed" if after is None else "Line endings differ")
+    return conflicts
+
+
+def _deploy(args, root: Path, payload: dict) -> dict:
+    root = _normal_target_root(root, create=False)
+    staged = payload["payload_root"]
+    roles = deploy_roles.role_paths(staged / "library", root)
+    changed = {dest: src for dest, src in roles.items()
+               if not dest.is_file() or dest.read_bytes() != src.read_bytes()}
+    details = {"preflight": payload["preflight"], "roles": list(map(str, roles)),
+               "role_changes": list(map(str, changed))}
+    if args.verify:
+        result = verify_target(root, expected_state=payload["state"])
+        result["errors"].extend(f"missing or changed role: {dest}" for dest in changed)
+        result["ok"] = not result["errors"]
+        return {**result, **details}
+
+    target = root / ROUTER_NAME
+    conflicts = _conflicts(target, staged, roles)
+    if not args.apply:
+        plan = _plan_result(root, payload)
+        if changed:
+            plan.update(action="plan", would_change=True)
+        plan["managed_scope"].extend(details["roles"])
+        return {**plan, **details, "conflicts": conflicts}
+    if conflicts:
+        for path, diff in conflicts.items():
+            print(f"{path}:\n{diff}", file=sys.stderr)
+        answer = args.overwrite
+        if answer is None and sys.stdin.isatty():
+            print("Overwrite all conflicts? [true/false, default false] ", end="", file=sys.stderr, flush=True)
+            answer = sys.stdin.readline().strip().lower()
+        if answer != "true":
+            return {"ok": False, "action": "cancelled", "conflicts": list(conflicts), **details}
+        if _conflicts(target, staged, roles) != conflicts:
+            raise DeploymentError("files changed during confirmation; review the new plan")
+    return {**apply_payload(root, payload, roles=changed), **details}
+
+
 def main(argv=None):
     args = parse_args(argv)
     target_root = Path(args.target_root).expanduser() if args.target_root else _default_target_root()
     try:
-        if args.verify:
-            deploy_tmp = REPO_ROOT / ".tmp" / "deploy"
-            deploy_tmp.mkdir(parents=True, exist_ok=True)
-            with tempfile.TemporaryDirectory(
-                prefix="verify-", dir=str(deploy_tmp)
-            ) as run_dir:
-                payload = build_payload(Path(args.manifest), Path(run_dir))
-                result = verify_target(target_root, expected_state=payload["state"])
-        elif args.rollback:
+        if args.rollback:
             result = rollback_payload(target_root)
         else:
             deploy_tmp = REPO_ROOT / ".tmp" / "deploy"
             deploy_tmp.mkdir(parents=True, exist_ok=True)
-            with tempfile.TemporaryDirectory(
-                prefix="run-", dir=str(deploy_tmp)
-            ) as run_dir:
-                payload = build_payload(Path(args.manifest), Path(run_dir))
-                if args.apply:
-                    result = apply_payload(target_root, payload)
-                else:
-                    result = _plan_result(target_root, payload)
+            with tempfile.TemporaryDirectory(prefix="run-", dir=str(deploy_tmp)) as run_dir:
+                payload = build_payload(Path(args.manifest), Path(run_dir), preflight=True)
+                result = _deploy(args, target_root, payload)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result.get("ok") else 1
     except (DeploymentError, OSError, ValueError) as exc:

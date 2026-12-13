@@ -1,24 +1,12 @@
-# Planned Work
+# Planned work
 
-Use for requested planning, complex dependency coordination or high-risk work. Load
-only existing project/phase documents relevant to the requested scope. Missing a
-master plan does not require inventing a whole-project roadmap: create a bounded
-standalone plan unless the user requested project planning. Preserve established
-planning conventions and existing master plans when relevant.
+Plan only the requested scope. Reuse existing decisions and executable units;
+a standalone change needs no project roadmap. Follow references/phase-plan.md
+when no local format exists. For delegated planning, send the relevant evidence
+as described in references/planning-packet.md. Resolve missing facts through
+references/discovery.md rather than guessing.
 
-Gather only missing source evidence under references/discovery.md. Give an assigned
-planner references/planning-packet.md, not a broad rediscovery request. The planner
-returns NEED_EVIDENCE, PLAN_DRAFT or BLOCKED. Evidence/revision/assignment budgets
-apply to every continuation. Materialize the plan through an authorized writer;
-a read-only planner must not gain write permission from this workflow.
-
-An executable plan names objective, scope/exclusions, stable unit IDs and dependency
-DAG, ownership/isolation, acceptance and validation per unit, integration checks,
-exit criteria, risks/rollback, assumptions and unresolved authority decisions. Use
-references/phase-plan.md if the repository has no format. Enforce the canonical
-`roles/planner.md` lean-design rules through the supervisor gate before sealing. Apply
-modules/review.md at the plan boundary; required review must PASS before PLAN_SEALED.
-Sealing a plan does not authorize implementation.
-
-When execution is authorized, use loops/implementation.md. A plan-only request ends
-with the sealed plan; do not automatically implement it.
+Check the plan against roles/planner.md and apply modules/review.md before
+accepting it. A required review must PASS. Return the plan directly unless a
+file is requested or required; only an authorized writer may persist it.
+Plan acceptance never grants implementation authority.
